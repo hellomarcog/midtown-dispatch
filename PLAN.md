@@ -1,5 +1,9 @@
 # Midtown Dispatch project plan
 
+## Vertical slice
+
+Midtown Dispatch is a proof of concept for the fixed-gear courier experience. Keep the game source and playable build together in `index.html`, which opens directly in a browser. Use simple geometric primitives and low-fidelity visuals to make streets, hazards, and rider motion readable. Spend iteration time on bike handling, physics, traffic interactions, and the style and feel of a delivery run.
+
 ## Reference footage
 
 - [ ] **Marco:** Share a couple of uninterrupted minutes of fixed-gear rider POV through Midtown. Ordinary riding with a few stops, turns, and stretches of traffic is enough. Send a clip or link and note timestamps for moments that capture how the game should feel.
