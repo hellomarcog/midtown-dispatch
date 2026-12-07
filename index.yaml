@@ -4,6 +4,8 @@ files:
   DECISIONS.md: "Approved game decisions, their rationale, and superseded decisions."
   PLAN.md: "Current scope and tasks, including real-world riding reference footage."
   README.md: "Player-facing game overview, controls, launch instructions, and regression commands."
+  bike_example1.mp4: "Third-person fixed-gear riding reference for rider movement, gap changes, and intersections."
+  bike_example2.mp4: "Third-person fixed-gear riding reference for avenue traffic, crossings, and chase-camera visibility."
   index.html: "Single-file game source and playable build, including the embedded Three.js library."
   index.yaml: "Inventory of versioned project files and their purposes."
   tests/build10.cjs: "Headless regression harness for rider mechanics and city collision checks."

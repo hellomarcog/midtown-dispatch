@@ -4,8 +4,32 @@
 
 Midtown Dispatch is a proof of concept for the fixed-gear courier experience. Keep the game source and playable build together in `index.html`, which opens directly in a browser. Use simple geometric primitives and low-fidelity visuals to make streets, hazards, and rider motion readable. Spend iteration time on bike handling, physics, traffic interactions, and the style and feel of a delivery run.
 
+## Build 10 playtest priorities
+
+- [ ] **First delivery.** From a fresh launch, have a new player mount, start the timed job, find The Meridian, brake at the stage door, hand off the delivery, and retry. Make the delivery action visible from free ride. Reconcile the opening “Shift to stand” prompt with Shift sprint and label T as starting a delivery before the first run.
+- [ ] **Bike feel and road readability.** Ride through starts, braking, tight turns, and skid recovery. Check whether the chase camera shows the rider's line, traffic gaps, and nearby hazards early enough to react. Use the reference footage below to tune motion and timing where it helps.
+- [ ] **Route choice and traffic.** Ride both the avenue and the service lane. Compare elapsed time, stops, difficult turns, and exposure to traffic. Watch key intersections and construction merges long enough to spot persistent queues. The existing regression checks overlaps and aggregate movement. Use the playtest to check whether both routes are understandable and viable.
+- [ ] **Delivery rules and regression coverage.** Exercise timeout, recovery, a successful handoff, retry, and saved bests. Once scoring is agreed, add focused timed-delivery checks to the existing harness. Keep an interactive browser pass for ride feel, HUD readability, and performance.
+
+## Decisions to revisit after playtesting
+
+- [ ] **Opening flow.** Keep free ride as the default with a visible timed-delivery action, or make the delivery the starting path. Build 10 currently starts in free ride. Use the first-delivery playtest to see where new riders hesitate.
+- [ ] **Scoring and recovery.** Decide whether crash and recovery penalties affect the deadline alone or also the displayed result and personal best. Build 10 subtracts time from the countdown and saves raw elapsed time. Crashes also affect the grade, while recovery does not.
+
+Record the approved outcomes in [DECISIONS.md](DECISIONS.md).
+
+## Build 11 intersection prototype
+
+- [x] Prototype W 41st and Sixth Avenue using one existing moving box truck, a clearer zebra crossing, and the yellow Corner News canopy beyond the junction.
+- [ ] Playtest the approach with normal controls. Note when the crossing becomes visible, which cues help the rider slow or change line, and whether the exit landmark is visible before checking the map.
+
 ## Reference footage
 
-- [ ] **Marco:** Share a couple of uninterrupted minutes of fixed-gear rider POV through Midtown. Ordinary riding with a few stops, turns, and stretches of traffic is enough. Send a clip or link and note timestamps for moments that capture how the game should feel.
+- [x] **Marco:** Share riding footage. [Clip 1](bike_example1.mp4) and [clip 2](bike_example2.mp4) provide a moving third-person reference for the game's chase view.
 - [ ] **Marco, if available:** Share a short side or rear three-quarter clip of a fixed-gear rider starting, pedaling, turning, and slowing down. This angle helps show body position and weight transfer.
-- [ ] **Lead agent:** Review the footage with the relevant specialists. Note how quickly gaps open and close, which street cues are visible from the saddle, and how the rider's cadence and body position change. Turn those observations into specific camera, traffic, street layout, or bike animation changes to try in-game.
+- [x] **Lead agent:** Sample both clips and review frame sequences around changing traffic gaps, rider line changes, and crossings.
+- [ ] **Traffic and street layout:** In clip 2 around **0:08–0:15**, the rider moves through a tight group of vehicles, gains room at a broad crosswalk, then closes on the next group. Compare that rhythm with Build 10 by tracking queue length, gaps, and how quickly they change along one avenue. Compare relative speeds before tuning overall density.
+- [ ] **Bike and rider:** In clip 1 around **0:47–0:54**, crossing cars draw close and the rider makes a pronounced lateral move. Compare the visible sequence of approach, steering, lean, and straightening with the same type of maneuver in Build 10. Use longer straight stretches to judge cadence and upper-body motion.
+- [ ] **Chase camera:** Compare the same close passes and crossings in-game. Check whether the rider, the opening ahead, and traffic entering from the sides stay legible when the rider changes line. Tune follow distance and camera lag with a repeatable ride.
+
+Use the footage for relative motion and visual timing. Absolute vehicle speeds, rider forces, and camera field of view require calibration before they can be inferred from the clips.

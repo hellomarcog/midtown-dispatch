@@ -2,7 +2,13 @@
 
 Play: https://hellomarcog.github.io/midtown-dispatch/
 
-A self-contained fixed-gear bike messenger game. **Living Streets / 10** opens directly in the city, with the rider standing beside the bike. Hold W to walk forward, mount, and pedal.
+A self-contained fixed-gear bike messenger game. **Living Streets / 11** opens directly in the city, with the rider standing beside the bike. Hold W to walk forward, mount, and pedal.
+
+## Build 11
+
+- From the free-ride start, ride straight toward W 41st and Sixth Avenue. A box truck in the adjacent lane can briefly screen the intersection. The pedestrian phase is timed to bring people into the crossing during the early approach.
+- The bike-lane color gives way to a brighter zebra crossing, and a yellow **Corner News** canopy identifies the far side of the intersection.
+- Slow for cyclists or pedestrians ahead. Continue straight to see the intersection open up, or turn left at W 41st to follow the delivery route.
 
 ## Build 10
 
