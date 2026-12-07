@@ -4,9 +4,9 @@
 
 Midtown Dispatch is a proof of concept for the fixed-gear courier experience. Keep the game source and playable build together in `index.html`, which opens directly in a browser. Use simple geometric primitives and low-fidelity visuals to make streets, hazards, and rider motion readable. Spend iteration time on bike handling, physics, traffic interactions, and the style and feel of a delivery run.
 
-## Build 10 playtest priorities
+## Playtest priorities
 
-- [ ] **First delivery.** From a fresh launch, have a new player mount, start the timed job, find The Meridian, brake at the stage door, hand off the delivery, and retry. Make the delivery action visible from free ride. Reconcile the opening “Shift to stand” prompt with Shift sprint and label T as starting a delivery before the first run.
+- [ ] **First delivery.** From a fresh launch, have a new player mount, start the timed job, find The Meridian, brake at the stage door, hand off the delivery, and retry. Check whether the Build 11 prompt and footer make the timed job easy to find from free ride.
 - [ ] **Bike feel and road readability.** Ride through starts, braking, tight turns, and skid recovery. Check whether the chase camera shows the rider's line, traffic gaps, and nearby hazards early enough to react. Use the reference footage below to tune motion and timing where it helps.
 - [ ] **Route choice and traffic.** Ride both the avenue and the service lane. Compare elapsed time, stops, difficult turns, and exposure to traffic. Watch key intersections and construction merges long enough to spot persistent queues. The existing regression checks overlaps and aggregate movement. Use the playtest to check whether both routes are understandable and viable.
 - [ ] **Delivery rules and regression coverage.** Exercise timeout, recovery, a successful handoff, retry, and saved bests. Once scoring is agreed, add focused timed-delivery checks to the existing harness. Keep an interactive browser pass for ride feel, HUD readability, and performance.
