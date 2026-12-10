@@ -17,3 +17,7 @@ Use simple geometric forms and make visual changes where they help players read 
 ## D004 — Use real riding footage as reference
 
 Use fixed-gear riding footage from New York to ground the camera, traffic interactions, street scale, and rider animation. Start with ordinary Midtown rider POV and use side or rear footage for body position and cadence when available. The footage collection task is tracked in [PLAN.md](PLAN.md).
+
+## D005 — Prioritize sustained street activity
+
+Traffic and pedestrians are central to the courier challenge: queues must release, gaps must change, and crossings must remain active beyond the opening minute. Prioritize proving that behavior over expanding the city. A smaller playable area is acceptable if needed to achieve it; reducing the map is not itself the acceptance criterion. Validate repeated signal cycles and recovery after the rider clears a blocked lane, alongside collision safety and browser playtesting.

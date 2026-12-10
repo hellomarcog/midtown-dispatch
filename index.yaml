@@ -8,7 +8,7 @@ files:
   bike_example2.mp4: "Third-person fixed-gear riding reference for avenue traffic, crossings, and chase-camera visibility."
   index.html: "Single-file game source and playable build, including the embedded Three.js library."
   index.yaml: "Inventory of versioned project files and their purposes."
-  tests/build10.cjs: "Headless regression harness for rider mechanics and city collision checks."
+  tests/build10.cjs: "Headless regression harness for rider mechanics, street reset, sustained traffic flow, and city collision checks."
   tests/collisions.cjs: "Compatibility entry point that runs the Build 10 regression harness."
   .codex/agents/bicycle_and_rider.toml: "Fixed-gear handling, bicycle rendering, and rider animation specialist."
   .codex/agents/city_traffic.toml: "Traffic flow, street rules, and road user behavior specialist."

@@ -8,7 +8,7 @@ Midtown Dispatch is a proof of concept for the fixed-gear courier experience. Ke
 
 - [ ] **First delivery.** From a fresh launch, have a new player mount, start the timed job, find The Meridian, brake at the stage door, hand off the delivery, and retry. Check whether the Build 11 prompt and footer make the timed job easy to find from free ride.
 - [ ] **Bike feel and road readability.** Ride through starts, braking, tight turns, and skid recovery. Check whether the chase camera shows the rider's line, traffic gaps, and nearby hazards early enough to react. Use the reference footage below to tune motion and timing where it helps.
-- [ ] **Route choice and traffic.** Ride both the avenue and the service lane. Compare elapsed time, stops, difficult turns, and exposure to traffic. Watch key intersections and construction merges long enough to spot persistent queues. The existing regression checks overlaps and aggregate movement. Use the playtest to check whether both routes are understandable and viable.
+- [ ] **Route choice and traffic.** Ride both the avenue and the service lane. Compare elapsed time, stops, difficult turns, and exposure to traffic. Watch key intersections and construction approaches long enough to spot persistent queues. Use the playtest to check whether both routes are understandable and viable, alongside the automated overlap and W 41st traffic checks.
 - [ ] **Delivery rules and regression coverage.** Exercise timeout, recovery, a successful handoff, retry, and saved bests. Once scoring is agreed, add focused timed-delivery checks to the existing harness. Keep an interactive browser pass for ride feel, HUD readability, and performance.
 
 ## Decisions to revisit after playtesting
@@ -22,6 +22,17 @@ Record the approved outcomes in [DECISIONS.md](DECISIONS.md).
 
 - [x] Prototype W 41st and Sixth Avenue using one existing moving box truck, a clearer zebra crossing, and the yellow Corner News canopy beyond the junction.
 - [ ] Playtest the approach with normal controls. Note when the crossing becomes visible, which cues help the rider slow or change line, and whether the exit landmark is visible before checking the map.
+
+## Build 12 traffic flow
+
+Current priority: sustain changing vehicle gaps and pedestrian crossings over repeated signal cycles. Keep expansion secondary; see D005 in [DECISIONS.md](DECISIONS.md).
+
+Retain the existing street network for this repair pass. A smaller map remains an option if sustained activity cannot be achieved within the current scope.
+
+- [x] Correct the wrong-way cab at W 41st, let the opening avenue queue clear sooner, and give traffic enough room to move past work sites and turning cars.
+- [x] Fix pedestrian and junction spillback deadlocks. Verify four complete signal cycles with motor flow on both axes, completed pedestrian crossings at W 41st, and no NPC overlaps.
+- [x] Verify that retry restores the street state and a two-car queue recovers after the rider clears its lane.
+- [ ] Ride the avenue and watch W 41st through repeated signal cycles. Check that queues clear in both directions and that open stretches still let riders plan their next move.
 
 ## Reference footage
 

@@ -2,7 +2,17 @@
 
 Play: https://hellomarcog.github.io/midtown-dispatch/
 
-A self-contained fixed-gear bike messenger game. **Living Streets / 11** opens directly in the city, with the rider standing beside the bike. Hold W to walk forward, mount, and pedal.
+A self-contained fixed-gear bike messenger game. **Living Streets / 12** opens directly in the city, with the rider standing beside the bike. Hold W to walk forward, mount, and pedal.
+
+## Build 12
+
+Build 12 prioritizes sustained traffic and pedestrian activity on the existing street network. The automated simulation verifies both axes at W 41st through four complete signal cycles. Browser route playtesting is tracked in [PLAN.md](PLAN.md).
+
+- Fixed a wrong-way cab that jammed W 41st. Sixth Avenue gets green sooner on the opening ride, and shorter signal cycles give both approaches more frequent chances to move.
+- Spaced the starting traffic out and moved construction barriers to the curb to keep through lanes open. Box trucks continue straight at the showcase intersection. Cars wait for space and time to turn, and a turning vehicle holds only approaches that cross its remaining path.
+- Pedestrians wait for vehicles to clear the crossing before stepping off the curb. Once someone enters, approaching traffic yields lane by lane until the pedestrian has passed.
+- Drivers wait at the stop line until there is room for their full vehicle beyond the far crosswalk. This keeps a downstream queue from blocking the cross street.
+- The city starts with 202 motor vehicles including parked vehicles, plus 24 cyclists and 320 pedestrians.
 
 ## Build 11
 
@@ -21,7 +31,7 @@ A self-contained fixed-gear bike messenger game. **Living Streets / 11** opens d
 - Sidewalk trees and planters, plus three construction sites with barriers and traffic yielding/merging.
 - High graphics selected by default for modern computers; lower settings remain available in the menu.
 
-The city contains 288 motor vehicles (including parked vehicles), 24 cyclists, and 320 pedestrians. Traffic uses simplified IDM following plus custom path and footprint collision checks; it is not a calibrated city simulator or full ORCA implementation.
+Build 10 had 288 motor vehicles including parked vehicles, plus 24 cyclists and 320 pedestrians. Traffic uses simplified IDM following with custom path and footprint collision checks.
 
 ## Controls
 
@@ -32,6 +42,6 @@ V side view · P restart free ride · C center camera · R recover · T timed de
 
 Open `index.html` in a WebGL-enabled browser. No build step or external assets are required.
 
-Run `node tests/build10.cjs` (or `node tests/collisions.cjs`). The harness loads the full application and real Three.js geometry, replacing only browser DOM/canvas and GPU rendering. It checks city startup, mount limb lengths, acceleration, continued pedal rotation after W release, eventual stopping, sidewalk placement, and all NPC/fixture collision classes over at least 180 simulated seconds. `SIM_SECONDS` overrides the final city-test duration.
+Run `node tests/build10.cjs` (or `node tests/collisions.cjs`). The harness loads the full application and real Three.js geometry with a stub DOM and renderer. It checks city startup, rider mechanics, queue recovery after the rider clears a lane, repeatable street state after retry, sidewalk placement, and NPC and fixture overlaps. From a fresh street reset, each complete signal cycle must have motor traffic passing through W 41st on both axes, completed pedestrian crossings at the junction, and continued motor movement across the city. `SIM_SECONDS` overrides the final city-test duration, which defaults to 256 simulated seconds (four signal cycles). Shorter runs validate only the complete cycles they contain.
 
 The test does not measure GPU performance or replace visual playtesting. GitHub Pages deploys `main` from the repository root. The embedded Three.js MIT license is retained.
