@@ -31,3 +31,5 @@ Record approved game decisions in [DECISIONS.md](DECISIONS.md), track pending wo
 Treat the current game as a proof-of-concept vertical slice. Keep the game source and playable build together in `index.html`, with direct browser launch and the existing separate test harness. Use simple geometric primitives and low-fidelity visuals. Prioritize mechanics, physics, and the style and feel of riding. Use visual changes to improve readability and feedback in support of those priorities.
 
 Run `node tests/build10.cjs` for simulation and mechanics changes. Use browser playtesting for controls, feel, readability, and presentation. In reports, distinguish measured runtime performance, headless simulation results, and direct playtest observations.
+
+For each build, review the harness evaluation flags and playtest the changed behavior in the browser. Compare with a previous build when the same scenario is available. Record open findings in [PLAN.md](PLAN.md) with their location, conditions, and player-visible effect so they can be reproduced on the next pass.

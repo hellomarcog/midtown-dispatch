@@ -21,3 +21,11 @@ Use fixed-gear riding footage from New York to ground the camera, traffic intera
 ## D005 — Prioritize sustained street activity
 
 Traffic and pedestrians are central to the courier challenge: queues must release, gaps must change, and crossings must remain active beyond the opening minute. Prioritize proving that behavior over expanding the city. A smaller playable area is acceptable if needed to achieve it; reducing the map is not itself the acceptance criterion. Validate repeated signal cycles and recovery after the rider clears a blocked lane, alongside collision safety and browser playtesting.
+
+## D006 — Evaluate each build in simulation and on a ride
+
+Build 12 passed the W 41st tests and still felt frozen to the player elsewhere. Review traffic by intersection, direction, and cycle, and check where vehicles and pedestrians spend time stopped. Record actionable findings with the build. Use a normal browser ride to check cues and behavior the harness cannot judge, including whether riders can anticipate gaps, braking, and crossings.
+
+## D007 — Use the brake control to walk the bike back
+
+S and ↓ brake a rolling bike. Holding the control at a stop lets the rider put both feet down and walk it backward at low speed to make room. Keep the rear wheel and cranks coupled in both rolling directions.

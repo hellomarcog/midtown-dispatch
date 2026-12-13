@@ -2,7 +2,15 @@
 
 Play: https://hellomarcog.github.io/midtown-dispatch/
 
-A self-contained fixed-gear bike messenger game. **Living Streets / 12** opens directly in the city, with the rider standing beside the bike. Hold W to walk forward, mount, and pedal.
+A self-contained fixed-gear bike messenger game. **Living Streets / 13** opens directly in the city, with the rider standing beside the bike. Hold W to walk forward, mount, and pedal.
+
+## Build 13
+
+- Vehicles queue at the stop line, yield to crossings, and clear the junction before the opposing approach enters.
+- Sidewalk walkers use separate directions of travel and wait for WALK before entering cross streets.
+- Cars pull in and out of two curbside bays when space allows. Rear lamps brighten under braking and while stopped, then dim as the car pulls away.
+- Hold S or ↓ to brake, then walk the bike backward at a stop. The bike rises and pitches at curbs, and the rider recoils on pedestrian contact.
+- The build evaluation reports stopped vehicles inside junctions, directional flow, and pedestrian stalls around the map.
 
 ## Build 12
 
@@ -35,7 +43,7 @@ Build 10 had 288 motor vehicles including parked vehicles, plus 24 cyclists and 
 
 ## Controls
 
-W pedal · A/D steer · S brake · Shift sprint · Space skid · E deliver.
+W pedal · A/D steer · S brake / walk back · Shift sprint · Space skid · E deliver.
 V side view · P restart free ride · C center camera · R recover · T timed delivery · Escape pause.
 
 ## Run and test
@@ -45,3 +53,5 @@ Open `index.html` in a WebGL-enabled browser. No build step or external assets a
 Run `node tests/build10.cjs` (or `node tests/collisions.cjs`). The harness loads the full application and real Three.js geometry with a stub DOM and renderer. It checks city startup, rider mechanics, queue recovery after the rider clears a lane, repeatable street state after retry, sidewalk placement, and NPC and fixture overlaps. From a fresh street reset, each complete signal cycle must have motor traffic passing through W 41st on both axes, completed pedestrian crossings at the junction, and continued motor movement across the city. `SIM_SECONDS` overrides the final city-test duration, which defaults to 256 simulated seconds (four signal cycles). Shorter runs validate only the complete cycles they contain.
 
 The test does not measure GPU performance or replace visual playtesting. GitHub Pages deploys `main` from the repository root. The embedded Three.js MIT license is retained.
+
+For each build, review the harness's **Build evaluation** after the regression results. It shows directional counts by cycle at each intersection and flags queued approaches with no departures, vehicles stopped in the intersection, and prolonged sidewalk stalls. Use the junction coordinates to reproduce the flagged cases on a browser ride. Record whether the player can read the signals and movement cues in [PLAN.md](PLAN.md).

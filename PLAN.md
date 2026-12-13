@@ -34,6 +34,21 @@ Retain the existing street network for this repair pass. A smaller map remains a
 - [x] Verify that retry restores the street state and a two-car queue recovers after the rider clears its lane.
 - [ ] Ride the avenue and watch W 41st through repeated signal cycles. Check that queues clear in both directions and that open stretches still let riders plan their next move.
 
+## Build 13 street behavior and rider feedback
+
+The Build 12 ride found streets that opened with movement and later froze. Applying the expanded evaluation to Build 12 reproduced a 254-second stop inside the junction at x = −160, z = 0 and entire cycles with waiting vehicles but no departures on some approaches. Check activity around the map and over repeated cycles.
+
+Build 13 preview verification passed `node tests/build10.cjs`. W 41st served both axes in each of four cycles, both parking bays completed pull-ins and pull-outs, and the simulation detected zero overlaps. Firefox verified braking, backward walking, and the curb rise.
+
+- [ ] Fix the northbound and southbound queues on the western avenue. At x = −160 and z = −90, 0, and 90, the simulation recorded zero departures in both directions during cycles two through four despite queues waiting on green.
+- [ ] Clear the sidewalk and crosswalk exit conflict near x = −144.45, z = 109.65. The evaluation flagged a walker yielding there for 250.5 seconds.
+
+- [ ] Verify that vehicles use green, amber, and red in sequence, keep the intersection clear, and resume after cross traffic clears.
+- [ ] Verify signaled pedestrian crossings and identify people who stop away from a crossing.
+- [ ] Check pull-in and pull-out parking, and brake lights that communicate slowing, stopping, and moving off.
+- [ ] Check that S / ↓ slows the bike, then lets the rider walk it backward. Check rear wheel and crank motion, the subtle rise onto the sidewalk, and the rider's reaction when brushing a person.
+- [ ] Run the build evaluation and record what it flags. Use a browser ride to check how the street, braking, curb, and contact cues read from the chase camera.
+
 ## Reference footage
 
 - [x] **Marco:** Share riding footage. [Clip 1](bike_example1.mp4) and [clip 2](bike_example2.mp4) provide a moving third-person reference for the game's chase view.
