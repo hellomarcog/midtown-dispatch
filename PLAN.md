@@ -4,70 +4,75 @@
 
 Midtown Dispatch is a proof of concept for the fixed-gear courier experience. Generate the standalone playable `index.html` from editable files in `src/`. Use simple geometric primitives and low-fidelity visuals to make streets, hazards, and rider motion readable. Spend iteration time on bike handling, physics, traffic interactions, and the style and feel of a delivery run.
 
-## Playtest priorities
+## Current baseline
 
-- [ ] **First delivery.** From a fresh launch, have a new player mount, start the timed job, find The Meridian, brake at the stage door, hand off the delivery, and retry. Check whether the Build 11 prompt and footer make the timed job easy to find from free ride.
-- [ ] **Bike feel and road readability.** Ride through starts, braking, tight turns, and skid recovery. Check whether the chase camera shows the rider's line, traffic gaps, and nearby hazards early enough to react. Use the reference footage below to tune motion and timing where it helps.
-- [ ] **Route choice and traffic.** Ride both the avenue and the service lane. Compare elapsed time, stops, difficult turns, and exposure to traffic. Watch key intersections and construction approaches long enough to spot persistent queues. Use the playtest to check whether both routes are understandable and viable, alongside the automated overlap and W 41st traffic checks.
-- [ ] **Delivery rules and regression coverage.** Exercise timeout, recovery, a successful handoff, retry, and saved bests. Once scoring is agreed, add focused timed-delivery checks to the existing harness. Keep an interactive browser pass for ride feel, HUD readability, and performance.
+Build 14 is the two-block, six-intersection vertical slice with a roster of 40 motor vehicles, 80 pedestrians, and eight NPC cyclists. Its four-cycle simulation verified traffic on both axes at all six intersections, portal arrivals and departures, queue recovery, taxi pull-ins, delivery stops, pedestrian crossings, and cyclist filtering. It recorded zero overlaps and flagged a four-second crosswalk yield by vehicle 18 at Sixth and W 41st (x = 0, z = 90). The older western avenue and sidewalk stalls did not recur during that run. Firefox verified a staged service-lane ride and timed handoff. Full route rides remain open.
 
-## Decisions to revisit after playtesting
+## Next playtests
 
-- [ ] **Opening flow.** Keep free ride as the default with a visible timed-delivery action, or make the delivery the starting path. Build 10 currently starts in free ride. Use the first-delivery playtest to see where new riders hesitate.
-- [ ] **Scoring and recovery.** Decide whether crash and recovery penalties affect the deadline alone or also the displayed result and personal best. Build 10 subtracts time from the countdown and saves raw elapsed time. Crashes also affect the grade, while recovery does not.
+Use the [riding reference report](RIDING_REFERENCE_REPORT.md) for timestamped evidence and the four reference scenarios.
 
-Record the approved outcomes in [DECISIONS.md](DECISIONS.md).
+- [ ] **First delivery and onboarding.** From a fresh launch, have a new rider mount, find the timed job from free ride, find The Meridian, brake at the stage door, hand off, and retry. Observe where they look for controls and when they consult the map. Check HUD readability and browser performance during the ride.
+- [ ] **Avenue versus service lane.** Ride both routes end to end at the same traffic settings. Record elapsed time, stops, difficult turns, forced corrections, missed turns, and traffic exposure. At the W 42nd service-lane exit, check whether the rider can see and yield to crosstown traffic before entering the street.
+- [ ] **W 41st cross-traffic approach.** Use clip 1 at **0:47–0:54**. Ride toward a crossing with a tall vehicle passing across it. Record when the rider first sees cross traffic, where they slow or change line, and whether Corner News and the exit stay visible. Check the four-second crosswalk yield flagged by the simulation.
+- [ ] **Queue release into open road.** Use clip 2 at **0:07–0:16**. Track queue length, relative speeds, usable gaps, and how lanes release across successive signal cycles. Check whether the rider can see where a gap ends and reset their line before the next queue. Watch for prolonged waits at construction, loading, western avenue approaches, sidewalks, and crosswalk exits.
+- [ ] **Lateral move in sun and shade.** Repeat a gentle line correction and a sharp avoidance move. Check front-wheel direction, lean, hip and shoulder movement, recovery to a straight line, chase framing, and brake light readability. Compare the order and timing with clip 1 at **0:47–0:54**.
+- [ ] **Rider and street feedback.** Exercise launch, braking, tight turns, skids and recovery, S / ↓ braking and backward walking, curb transitions, and pedestrian contact. Check wheel–crank coupling and whether the chase view makes the impact, curb rise, and recovery cues readable.
+- [ ] **Delivery rules and regression coverage.** Exercise timeout, rider recovery, handoff, retry, and personal-best persistence. Add focused tests once the scoring and recovery decision below is settled.
 
-## Build 11 intersection prototype
+## Design follow-ups from the riding report
+
+Use the playtests to decide which tuning changes to keep.
+
+### City and route readability
+
+- [ ] Give loading, retail, and quieter frontages distinct curbside roles. Use planters, bollards, construction, storefronts, and signage to show where a line narrows and where the rider has room to prepare.
+- [ ] Keep the avenue’s building scale with simple repeated façades. Save distinctive shapes and contrast for turns, crossings, and the stage door. Check that the stop bar, people waiting, possible conflicts, and room to straighten on the exit are readable in sequence.
+- [ ] Preserve distinct route costs. Compare the avenue’s sightlines and room to maneuver with the quieter service lane and its tighter W 42nd exit. Check that slowing, waiting, and taking a wider line remain viable on timed jobs.
+
+### Traffic, curb activity, and crossings
+
+- [ ] Tune lane-by-lane queue release and following gaps using the reference ride. Check the entrance, usable width, and exit of a filtering line. Use brake lights, wheels turning, and vehicles starting to roll to show when the line may close.
+- [ ] Add passenger boarding at taxi pickup stops. Telegraph pull-in, dwell, and departure, and check whether a waiting passenger and a visible merge check make the taxi’s intent clear.
+- [ ] Prototype a distinct low-speed inch-forward approach for selected drivers on green before turning. Check that the rider can read the difference between preparation and commitment and that crosswalks and the intersection stay clear.
+- [ ] Check sightlines beside buses and double-parked trucks. Preserve a visible safer line or a place to wait. Verify that pedestrian and cyclist approach cues give a rider time to react when the sightline allows.
+- [ ] Watch the perimeter from a normal ride for visible vehicle appearances and disappearances. Check whether NPC activity near the playable edge reads as traffic arriving from the surrounding city.
+
+### Rider, camera, and sensory cues
+
+- [ ] Tune small filtering corrections and stronger avoidance moves separately. Keep hands planted, allow the elbows to absorb movement, and check that lean, hip and shoulder motion, and straightening stay legible. Use the stationary bike shot in clip 2 for the rig’s proportions and silhouette.
+- [ ] Tune chase follow distance, lag, and straight-line look-ahead using the same maneuvers. Keep the rider, the far end of the opening, and traffic entering from the sides in view while allowing the rider to move across the frame.
+- [ ] Evaluate paint, covers, seams, curb cuts, and shadows as motion and depth cues. Verify front-then-rear wheel elevation where the surface rises. Check rider silhouette, curbs, crossing markings, and brake lights in sun and shade.
+- [ ] Test directional traffic audio alongside close-passing vehicle sound, chain, and tire sound. Check whether players can locate the side of an approaching vehicle during a ride.
+
+## Decisions and technical follow-ups
+
+- [ ] **Opening flow.** Decide whether free ride stays the default with a visible timed-delivery action or the player starts directly on a job. Use first-delivery observations.
+- [ ] **Scoring and recovery.** Decide how crashes and recovery affect the deadline, displayed result, grade, and personal best. Check whether the timed game rewards reading gaps early and leaves room for a safe delay.
+- [ ] **Source boundaries.** Add explicit imports and narrow interfaces as individual systems need a deeper refactor. The current source split shares one runtime and produces a standalone HTML file.
+- [ ] **Optional reference footage.** If available, capture a short side or rear three-quarter clip of a fixed-gear rider starting, pedaling, turning, and slowing to help evaluate cadence, posture, and weight transfer.
+
+Record approved decisions in [DECISIONS.md](DECISIONS.md). Use the footage for relative motion and visual timing. Absolute speed, rider forces, grip, and field of view require calibration.
+
+## Previous builds
+
+### Build 11 intersection prototype
 
 - [x] Prototype W 41st and Sixth Avenue using one existing moving box truck, a clearer zebra crossing, and the yellow Corner News canopy beyond the junction.
-- [ ] Playtest the approach with normal controls. Note when the crossing becomes visible, which cues help the rider slow or change line, and whether the exit landmark is visible before checking the map.
 
-## Build 12 traffic flow
+### Build 12 traffic flow
 
-Current priority: sustain changing vehicle gaps and pedestrian crossings over repeated signal cycles. Keep expansion secondary; see D005 in [DECISIONS.md](DECISIONS.md).
-
-Retain the existing street network for this repair pass. A smaller map remains an option if sustained activity cannot be achieved within the current scope.
+Build 12 prioritized changing vehicle gaps and recurring pedestrian crossings on the original map. See D005 in [DECISIONS.md](DECISIONS.md).
 
 - [x] Correct the wrong-way cab at W 41st, let the opening avenue queue clear sooner, and give traffic enough room to move past work sites and turning cars.
 - [x] Fix pedestrian and junction spillback deadlocks. Verify four complete signal cycles with motor flow on both axes, completed pedestrian crossings at W 41st, and no NPC overlaps.
 - [x] Verify that retry restores the street state and a two-car queue recovers after the rider clears its lane.
-- [ ] Ride the avenue and watch W 41st through repeated signal cycles. Check that queues clear in both directions and that open stretches still let riders plan their next move.
 
-## Build 13 street behavior and rider feedback
+### Build 13 street behavior and rider feedback
 
 The Build 12 ride found streets that opened with movement and later froze. Applying the expanded evaluation to Build 12 reproduced a 254-second stop inside the junction at x = −160, z = 0 and entire cycles with waiting vehicles but no departures on some approaches. Check activity around the map and over repeated cycles.
 
 Build 13 preview verification passed `node tests/build10.cjs`. W 41st served both axes in each of four cycles, both parking bays completed pull-ins and pull-outs, and the simulation detected zero overlaps. Firefox verified braking, backward walking, and the curb rise.
 
-- [ ] Fix the northbound and southbound queues on the western avenue. At x = −160 and z = −90, 0, and 90, the simulation recorded zero departures in both directions during cycles two through four despite queues waiting on green.
-- [ ] Clear the sidewalk and crosswalk exit conflict near x = −144.45, z = 109.65. The evaluation flagged a walker yielding there for 250.5 seconds.
-
-- [ ] Verify that vehicles use green, amber, and red in sequence, keep the intersection clear, and resume after cross traffic clears.
-- [ ] Verify signaled pedestrian crossings and identify people who stop away from a crossing.
-- [ ] Check pull-in and pull-out parking, and brake lights that communicate slowing, stopping, and moving off.
-- [ ] Check that S / ↓ slows the bike, then lets the rider walk it backward. Check rear wheel and crank motion, the subtle rise onto the sidewalk, and the rider's reaction when brushing a person.
-- [ ] Run the build evaluation and record what it flags. Use a browser ride to check how the street, braking, curb, and contact cues read from the chase camera.
-
-## Build 14 two-block vertical slice
-
-- [x] Verify four-cycle traffic flow at all six intersections, portal arrivals and departures, and recovery after lane blockages.
-- [x] Observe taxi pull-ins, double-parked delivery stops, pedestrian-aware turns, and cyclists filtering past queues in simulation.
-- [x] Check marked crossings, gap-based jaywalking, and sidewalk movement with brief curb pauses.
-- [ ] Ride both courier approaches end to end. Firefox passed a staged service-lane ride and timed handoff at The Meridian. Check the W 42nd service-lane exit under traffic.
-- [ ] Review the four-second crosswalk yield by vehicle 18 at Sixth Avenue and W 41st (x = 0, z = 90). The queue cleared and traffic continued. Watch for visible vehicle arrivals or departures from the playable edge and check how clearly taxi pickup dwells read.
-- [ ] Add passenger boarding and evaluate a distinct low-speed approach for drivers who inch forward on green before turning.
-- [ ] Add explicit imports and narrow module interfaces when a system needs a deeper refactor. The first split preserves the shared game runtime and checks that its generated HTML is current.
-
-## Reference footage
-
-The [riding reference report](RIDING_REFERENCE_REPORT.md) contains timestamped observations and four Build 14 playtest scenarios. Use it alongside the open checks below.
-
-- [x] **Marco:** Share riding footage. [Clip 1](bike_example1.mp4) and [clip 2](bike_example2.mp4) provide a moving third-person reference for the game's chase view.
-- [ ] **Marco, if available:** Share a short side or rear three-quarter clip of a fixed-gear rider starting, pedaling, turning, and slowing down. This angle helps show body position and weight transfer.
-- [x] **Lead agent:** Sample both clips and review frame sequences around changing traffic gaps, rider line changes, and crossings.
-- [ ] **Traffic and street layout:** In clip 2 around **0:08–0:15**, the rider moves through a tight group of vehicles, gains room at a broad crosswalk, then closes on the next group. Compare that rhythm with Build 10 by tracking queue length, gaps, and how quickly they change along one avenue. Compare relative speeds before tuning overall density.
-- [ ] **Bike and rider:** In clip 1 around **0:47–0:54**, crossing cars draw close and the rider makes a pronounced lateral move. Compare the visible sequence of approach, steering, lean, and straightening with the same type of maneuver in Build 10. Use longer straight stretches to judge cadence and upper-body motion.
-- [ ] **Chase camera:** Compare the same close passes and crossings in-game. Check whether the rider, the opening ahead, and traffic entering from the sides stay legible when the rider changes line. Tune follow distance and camera lag with a repeatable ride.
-
-Use the footage for relative motion and visual timing. Absolute vehicle speeds, rider forces, and camera field of view require calibration before they can be inferred from the clips.
+- **Western avenue stall.** At x = −160 and z = −90, 0, and 90, the simulation recorded zero departures in both directions during cycles two through four despite queues waiting on green.
+- **Sidewalk stall near x = −144.45, z = 109.65.** The evaluation flagged a walker yielding there for 250.5 seconds.
