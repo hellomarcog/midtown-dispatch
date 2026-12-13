@@ -49,6 +49,10 @@ Build 12 prioritizes sustained traffic and pedestrian activity on the existing s
 
 Build 10 had 288 motor vehicles including parked vehicles, plus 24 cyclists and 320 pedestrians. Traffic uses simplified IDM following with custom path and footprint collision checks.
 
+## Riding references
+
+The [riding reference report](RIDING_REFERENCE_REPORT.md) ties the two source videos to street layout, traffic, rider motion, camera framing, and repeatable playtests.
+
 ## Controls
 
 W pedal · A/D steer · S brake / walk back · Shift sprint · Space skid · E deliver.

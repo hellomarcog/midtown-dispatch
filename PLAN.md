@@ -61,6 +61,8 @@ Build 13 preview verification passed `node tests/build10.cjs`. W 41st served bot
 
 ## Reference footage
 
+The [riding reference report](RIDING_REFERENCE_REPORT.md) contains timestamped observations and four Build 14 playtest scenarios. Use it alongside the open checks below.
+
 - [x] **Marco:** Share riding footage. [Clip 1](bike_example1.mp4) and [clip 2](bike_example2.mp4) provide a moving third-person reference for the game's chase view.
 - [ ] **Marco, if available:** Share a short side or rear three-quarter clip of a fixed-gear rider starting, pedaling, turning, and slowing down. This angle helps show body position and weight transfer.
 - [x] **Lead agent:** Sample both clips and review frame sequences around changing traffic gaps, rider line changes, and crossings.

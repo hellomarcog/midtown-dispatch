@@ -16,7 +16,7 @@ Use simple geometric forms and make visual changes where they help players read 
 
 ## D004 — Use real riding footage as reference
 
-Use fixed-gear riding footage from New York to ground the camera, traffic interactions, street scale, and rider animation. Start with ordinary Midtown rider POV and use side or rear footage for body position and cadence when available. The footage collection task is tracked in [PLAN.md](PLAN.md).
+Use fixed-gear riding footage from New York to ground the camera, traffic interactions, street scale, and rider animation. Start with ordinary Midtown rider POV and use side or rear footage for body position and cadence when available. See the [riding reference report](RIDING_REFERENCE_REPORT.md) for clip observations and playtest scenarios, and [PLAN.md](PLAN.md) for footage collection.
 
 ## D005 — Prioritize sustained street activity
 
