@@ -6,7 +6,7 @@ Record approved decisions here with their rationale. When a decision changes, re
 
 Focus on the fixed-gear courier experience. Prioritize mechanics, physics, and how riding and deliveries feel while establishing the game's style.
 
-## D002 — Develop and play from one HTML file
+## D002 — Develop and play from one HTML file (superseded by D009)
 
 Keep the game source and playable build in `index.html` throughout the vertical slice. It opens directly in a browser with no build step. The separate Node.js regression harness supports testing.
 
@@ -29,3 +29,11 @@ Build 12 passed the W 41st tests and still felt frozen to the player elsewhere. 
 ## D007 — Use the brake control to walk the bike back
 
 S and ↓ brake a rolling bike. Holding the control at a stop lets the rider put both feet down and walk it backward at low speed to make room. Keep the rear wheel and cranks coupled in both rolling directions.
+
+## D008 — Concentrate the vertical slice on two blocks
+
+Use the three cross streets and two avenues to create six intersections and keep two delivery approaches. Budget 40 motor vehicles, 80 pedestrians, and eight NPC cyclists. Feed traffic through perimeter entrances so fewer vehicles can produce changing gaps, queues, and curbside encounters.
+
+## D009 — Generate a standalone game from focused source files
+
+Keep editable game code in `src/` and vendor Three.js separately. The dependency-free Node build combines the files into one playable `index.html`. The first split keeps an ordered shared runtime so the game can still open directly from disk while specialists edit separate source files. Supersedes D002.

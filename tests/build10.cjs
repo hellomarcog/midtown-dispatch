@@ -1,13 +1,15 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+assert(html===require('../build.cjs')(),'index.html is stale. Run node build.cjs.');
+const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(match=>match[1]);
 const ctx=vm.createContext({console,Math});vm.runInContext(scripts[0],ctx);const THREE=ctx.THREE;
 const noop=()=>{},gradient={addColorStop:noop},canvasContext=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,measureText:()=>({width:50})},{get:(o,k)=>o[k]||noop});
 const elements=new Map();function element(id){if(!elements.has(id))elements.set(id,{value:id==='quality'?'high':'',style:{},classList:{add:noop,remove:noop,toggle:noop},appendChild:noop,addEventListener:noop,setAttribute:noop,blur:noop,getContext:()=>canvasContext});return elements.get(id);}
 const document={getElementById:element,createElement:()=>({getContext:()=>canvasContext}),addEventListener:noop,activeElement:{blur:noop}},window={addEventListener:noop};
 THREE.WebGLRenderer=class{constructor(){this.domElement=element('canvas');this.shadowMap={};this.info={render:{calls:0}};this.ratio=1;}setClearColor(){}setSize(){}setPixelRatio(x){this.ratio=x;}getPixelRatio(){return this.ratio;}render(){}};
-let frame;const app=scripts[1].replace('window.__ride={','window.__test={traffic,peds,cityFixtures,streetBody,streetOverlap,StreetGrid,initializeStreet,updateStreet,proposeStreet,signalAt,animateCityCyclists,avenues,streets,avenueHalf,streetHalf,streetDirection,sidewalkLane,featuredCorner,signalTiming,signalStopDistance,turningCab,parkingCars,wheels,GEAR_RATIO,getMounted:()=>mounted,getMountAge:()=>mountAge,setElapsed:value=>elapsed=value,reset,renderer};window.__ride={');
+let frame;const app=scripts[1].replace('window.__ride={','window.__test={traffic,peds,streetStats,cityFixtures,streetBody,streetOverlap,StreetGrid,initializeStreet,updateStreet,proposeStreet,signalAt,animateCityCyclists,avenues,streets,cityBounds,avenueHalf,streetHalf,streetDirection,sidewalkLane,featuredCorner,signalTiming,signalStopDistance,turningCab,parkingCars,wheels,GEAR_RATIO,getMounted:()=>mounted,getMountAge:()=>mountAge,setElapsed:value=>elapsed=value,reset,renderer};window.__ride={');
 new Function('THREE','window','document','requestAnimationFrame','localStorage','innerWidth','innerHeight','devicePixelRatio','performance',app)(THREE,window,document,f=>frame=f,{getItem:()=>null,setItem:noop},1440,900,1,performance);
-const ride=window.__ride,t=window.__test;assert(ride.state().running&&ride.state().practice,'opens directly in free city ride');assert.equal(ride.pose().mode,'STANDING BESIDE BIKE');assert.equal(t.traffic.filter(c=>c.cyclist).length,24);assert.equal(t.renderer.getPixelRatio(),1);
+const ride=window.__ride,t=window.__test;assert(ride.state().running&&ride.state().practice,'opens directly in free city ride');assert.equal(ride.pose().mode,'STANDING BESIDE BIKE');assert.equal(t.traffic.filter(c=>c.cyclist).length,8);assert.equal(t.traffic.filter(c=>!c.cyclist).length,40);assert.equal(t.peds.length,80);assert.equal(t.avenues.length*t.streets.length,6);assert.equal(t.renderer.getPixelRatio(),1);
 assert.equal(Math.sign(t.turningCab.baseLane-t.featuredCorner.z),t.turningCab.baseDir,'W 41st cab starts in the lane for its direction');
 const streetSnapshot=()=>({vehicles:t.traffic.map(c=>[c.g.position.x,c.g.position.z,c.dir,c.lane]),pedestrians:t.peds.map(p=>[p.g.position.x,p.g.position.z,p.dir,p.cross,p.offset])});
 const initialStreet=streetSnapshot();
@@ -41,11 +43,16 @@ function withStreetFixture(vehicles,pedestrians,check){
 function stageVehicle(car,position,velocity=0){
  car.pos=position;
  car.velocity=velocity;
+ car.recycling=false;
+ car.commitJunction=null;
+ car.turn=null;
  car.g.position.set(car.vertical?car.lane:position,0,car.vertical?position:car.lane);
+ car.g.rotation.y=car.vertical?(car.dir<0?0:Math.PI):(car.dir>0?-Math.PI/2:Math.PI/2);
 }
-const [lead,follower]=t.traffic.filter(c=>c.vertical&&!c.parked&&!c.cyclist&&c.lane===3.5&&c.dir===-1);
-assert(lead&&follower,'queue fixture has two Sixth Avenue cars');
+const [lead,follower]=t.traffic.filter(c=>c.baseVertical&&!c.parked&&!c.cyclist&&!c.bay&&c.baseDir===-1&&c.baseLane> -10);
+assert(lead&&follower,'queue fixture has two Sixth Avenue vehicles');
 withStreetFixture([lead,follower],[],()=>{
+ lead.lane=follower.lane=3.5;
  stageVehicle(lead,155);
  stageVehicle(follower,163);
  const riderZ=lead.pos-9;
@@ -70,10 +77,11 @@ withStreetFixture([lead,follower],[],()=>{
  assert(followerBlockedPosition-follower.pos>10,'the following car also clears the blockage');
  assert.deepStrictEqual(audit(),{vv:0,pp:0,pv:0,fixtures:0});
 });
-const eastbound=t.traffic.find(c=>!c.vertical&&!c.parked&&c.dir===1&&c.lane===t.featuredCorner.z+3.6);
+const eastbound=t.traffic.find(c=>!c.vertical&&!c.parked&&c.baseDir===1&&Math.abs(c.baseLane-t.featuredCorner.z)<10);
 assert(eastbound,'signal fixture has a W 41st eastbound car');
 withStreetFixture([lead,eastbound],[],()=>{
  const {x,z}=t.featuredCorner;
+ lead.lane=3.5;
  const avenueStop=z+t.signalStopDistance+lead.g.userData.halfLength;
  const streetStop=x-t.signalStopDistance-eastbound.g.userData.halfLength;
  stageVehicle(lead,avenueStop+2,1);
@@ -97,26 +105,51 @@ withStreetFixture([lead,eastbound],[],()=>{
  assert(lead.pos>=avenueStop,'avenue red holds while crosstown traffic crosses');
 });
 const sidewalkWalker=t.peds.find(person=>!person.cross);
-assert(sidewalkWalker,'signal fixture has an ordinary sidewalk walker');
-withStreetFixture([eastbound],[sidewalkWalker],()=>{
- const {z}=t.featuredCorner;
- const curb=z+t.streetHalf(z)+.8;
- Object.assign(sidewalkWalker,{x:t.sidewalkLane(16,-1),z:curb,dir:-1});
- sidewalkWalker.g.position.set(sidewalkWalker.x,0,curb);
- stageVehicle(eastbound,sidewalkWalker.x);
+const markedWalker=t.peds.find(person=>person.cross&&person.axis&&person.street===t.featuredCorner.z&&person.avenue===t.featuredCorner.x);
+assert(sidewalkWalker&&markedWalker,'fixtures include a sidewalk walker and a marked crossing');
+withStreetFixture([eastbound],[markedWalker],()=>{
+ const curb=markedWalker.span;
+ const crossingX=markedWalker.avenue+markedWalker.crossLine-.55;
+ Object.assign(markedWalker,{progress:curb,dir:-1,offset:-.55});
+ markedWalker.g.position.set(crossingX,0,markedWalker.street+curb);
+ stageVehicle(eastbound,crossingX);
  t.setElapsed(20);
  ride.step(1/30);
- assert.equal(sidewalkWalker.z,curb,'sidewalk walker waits when WALK is closed');
+ assert.equal(markedWalker.progress,curb,'the pedestrian waits when WALK is closed');
  t.setElapsed(0);
  ride.step(1/30);
- assert.equal(sidewalkWalker.z,curb,'sidewalk walker waits for a vehicle in the crossing');
+ assert.equal(markedWalker.progress,curb,'the pedestrian waits for a vehicle in the crossing');
  stageVehicle(eastbound,40);
  ride.step(1/30);
- assert(sidewalkWalker.z<curb,'sidewalk walker enters when WALK and the crossing are clear');
- const enteredAt=sidewalkWalker.z;
+ assert(markedWalker.progress<curb,'the pedestrian enters when WALK and the crossing are clear');
+ const enteredAt=markedWalker.progress;
  t.setElapsed(20);
  ride.step(1/30);
- assert(sidewalkWalker.z<enteredAt,'a sidewalk walker already in the crossing continues after WALK closes');
+ assert(markedWalker.progress<enteredAt,'an entered pedestrian continues after WALK closes');
+});
+const jaywalker=t.peds.find(person=>person.jay);
+assert(jaywalker,'the neighborhood includes a midblock crossing route');
+withStreetFixture([],[jaywalker],()=>{
+ const curb=jaywalker.progress,scheduled=jaywalker.nextCross;
+ t.setElapsed(scheduled-.2);
+ ride.step(1/30);
+ assert.equal(jaywalker.progress,curb,'a midblock crossing has a curb wait');
+ t.setElapsed(scheduled);
+ ride.step(1/30);
+ assert(Math.abs(jaywalker.progress)<Math.abs(curb),'the pedestrian uses a clear gap to cross midblock');
+});
+const curbWalker=t.peds.find(person=>!person.cross&&person.id%4===0);
+withStreetFixture([],[curbWalker],()=>{
+ const position=(curbWalker.low+curbWalker.high)/2;
+ curbWalker.z=position;
+ curbWalker.g.position.z=position;
+ t.setElapsed(31-curbWalker.phase*11+1.7+62);
+ ride.step(1/30);
+ assert.notEqual(curbWalker.z,position,'sidewalk walker moves outside a pause');
+ const walkingPosition=curbWalker.z;
+ t.setElapsed(31-curbWalker.phase*11+.3+62);
+ ride.step(1/30);
+ assert.equal(curbWalker.z,walkingPosition,'a sidewalk walker sometimes pauses at the curb');
 });
 const initiallyParked=t.parkingCars.find(car=>car.startsParked);
 const parkingArrival=t.parkingCars.find(car=>car.bay===initiallyParked?.bay&&!car.startsParked);
@@ -206,6 +239,7 @@ withStreetFixture([],[sidewalkWalker],()=>{
 // Start traffic observation from the same fresh street state as a new player.
 t.reset(true);
 assert.deepStrictEqual(streetSnapshot(),initialStreet,'retry restores the same traffic and pedestrian routes');
+if(process.env.SIM_FIXTURES_ONLY==='1'){console.log('Focused fixtures passed');process.exit(0);}
 const {cycle}=t.signalTiming;
 const ticksPerCycle=cycle*60;
 const totalTicks=Math.round(Number(process.env.SIM_SECONDS||4*cycle)*60);
@@ -221,10 +255,12 @@ for(const x of t.avenues)for(const z of t.streets){
  });
 }
 const stoppedDurations=new Map(),sidewalkIdleDurations=new Map(),crossingWaitDurations=new Map();
+const trafficIdleDurations=new Map();
 const occupiedJunctions=new Map();
 const parkingCounts=new Map(t.parkingCars.map(car=>[car.bay,{pulledIn:0,pulledOut:0}]));
 const previousParkingStates=new Map(t.parkingCars.map(car=>[car,car.parkingState]));
 let nextSample=30,sidewalkStalls=0,longestSidewalkStall={seconds:0},longestCrossingWait={seconds:0};
+let longestTrafficStop={seconds:0};
 const movementDirection=(vertical,dir)=>vertical?(dir<0?'north':'south'):(dir<0?'west':'east');
 const nearestJunction=(x,z)=>intersections.get(`${Math.round(x/160)*160},${Math.round(z/90)*90}`);
 const insideJunction=(junction,x,z)=>junction&&Math.abs(x-junction.x)<t.avenueHalf(junction.x)-2&&Math.abs(z-junction.z)<t.streetHalf(junction.z)-2;
@@ -242,8 +278,15 @@ function countDeparture(vehicle,x,z,nx,nz,cycleIndex){
 function sampleStreet(cycleIndex){
  const waiting=new Set();
  for(const vehicle of t.traffic){
-  if(vehicle.parked||vehicle.parkingState==='PARKED'||vehicle.cyclist||vehicle.recycling){stoppedDurations.delete(vehicle);continue;}
+  if(vehicle.parked||vehicle.parkingState==='PARKED'||vehicle.cyclist||vehicle.recycling){
+   stoppedDurations.delete(vehicle);trafficIdleDurations.delete(vehicle);continue;
+  }
   const {x,z}=vehicle.g.position;
+  if(vehicle.velocity<.25){
+   const seconds=(trafficIdleDurations.get(vehicle)||0)+.5;
+   trafficIdleDurations.set(vehicle,seconds);
+   if(seconds>longestTrafficStop.seconds)longestTrafficStop={seconds,x,z,vehicle:vehicle.id,reason:vehicle.reason};
+  }else trafficIdleDurations.delete(vehicle);
   const junction=nearestJunction(x,z);
   if(vehicle.velocity<.25&&insideJunction(junction,x,z)){
    const previous=stoppedDurations.get(vehicle);
@@ -298,7 +341,8 @@ for(let i=0;tick<totalTicks;i++){
  tick+=ticks;
  for(const car of t.parkingCars){
   const previous=previousParkingStates.get(car),counts=parkingCounts.get(car.bay);
-  if(previous==='PULL OUT'&&car.parkingState==='DRIVING')counts.pulledOut++;
+  const departed=previous==='PULL OUT'||previous==='PARKED'&&car.bay.lane===car.bay.travelLane;
+  if(departed&&car.parkingState==='DRIVING')counts.pulledOut++;
   if(previous==='PULL IN'&&car.parkingState==='PARKED')counts.pulledIn++;
   previousParkingStates.set(car,car.parkingState);
  }
@@ -334,6 +378,7 @@ for(const [location,junction] of intersections){
 }
 if(sidewalkStalls)flags.push({sidewalkStalls,longestSidewalkStall});
 if(longestCrossingWait.seconds>=2*cycle)flags.push({longestCrossingWait});
+if(longestTrafficStop.seconds>=2*cycle)flags.push({longestTrafficStop});
 const intersectionFlow=[...intersections].map(([location,{cycles,longestStop}])=>({
  location,
  north:cycles.map(cycle=>cycle.north),
@@ -346,7 +391,23 @@ const parking=[...parkingCounts].map(([bay,counts])=>({x:bay.lane,z:bay.pos,...c
 if(completeCycles>=4){
  for(const bay of parking)if(!bay.pulledIn||!bay.pulledOut)flags.push({parkingBay:[bay.x,bay.z],pulledIn:bay.pulledIn,pulledOut:bay.pulledOut});
 }
-console.log('Build evaluation',JSON.stringify({intersections:intersectionFlow,parking,flags}));
+const activity={entered:t.streetStats.entered,exited:t.streetStats.exited,merges:t.streetStats.merges,filters:t.streetStats.filters};
+console.log('Build evaluation',JSON.stringify({intersections:intersectionFlow,parking,activity,flags}));
+if(completeCycles>=4){
+ assert(activity.entered>0&&activity.exited>0,'the surrounding-city portals admit and discharge traffic');
+ assert(ride.state().turns>0,'drivers complete turns through the junctions');
+ assert(activity.filters>0,'at least one cyclist filters past queued traffic');
+ assert(parking.every(bay=>bay.pulledIn>0&&bay.pulledOut>0),'pickup bays and the delivery stop each complete an arrival and a departure');
+ const directions=['north','south','east','west'];
+ for(const [location,junction] of intersections){
+  for(const direction of directions){
+   const stalled=cycle=>cycle[direction]===0&&cycle.waitingOnGreen[direction]>=5;
+   const cycles=junction.cycles.slice(0,completeCycles);
+   assert(!cycles.some((cycle,i)=>i>0&&stalled(cycle)&&stalled(cycles[i-1])),
+    `${location} ${direction} must serve waiting traffic within two cycles`);
+  }
+ }
+}
 for(let i=0;i<completeCycles;i++){
  const {avenue,street,cornerPedestrianTrips,motorDistance}=junctionFlow[i];
  assert(avenue>0&&street>0,`W 41st should pass motor traffic on both axes in cycle ${i+1}`);

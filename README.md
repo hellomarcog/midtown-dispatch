@@ -2,7 +2,15 @@
 
 Play: https://hellomarcog.github.io/midtown-dispatch/
 
-A self-contained fixed-gear bike messenger game. **Living Streets / 13** opens directly in the city, with the rider standing beside the bike. Hold W to walk forward, mount, and pedal.
+A self-contained fixed-gear bike messenger game. **Living Streets / 14** opens directly in the city, with the rider standing beside the bike. Hold W to walk forward, mount, and pedal.
+
+## Build 14
+
+The playable neighborhood contains two city blocks and six intersections, with 40 motor vehicles, 80 pedestrians, and eight NPC cyclists. The courier can still ride the avenue or cut through the service lane on the way to The Meridian.
+
+- Vehicles enter from perimeter roads when the lane has room. Vehicle type and driver temperament affect acceleration, braking, and following distance.
+- Taxis pull into marked pickup bays. A delivery truck double-parks beside a curb car and resumes driving after unloading. Drivers can yield to let another car merge, and NPC cyclists can filter past a stopped queue.
+- Pedestrians use marked crossings, vary their pace, pause on sidewalks, and wait for a traffic gap before selected midblock crossings.
 
 ## Build 13
 
@@ -48,7 +56,9 @@ V side view · P restart free ride · C center camera · R recover · T timed de
 
 ## Run and test
 
-Open `index.html` in a WebGL-enabled browser. No build step or external assets are required.
+Open the generated `index.html` in a WebGL-enabled browser. Players can launch it directly from disk.
+
+Edit the HTML shell and game scripts in `src/`, then run `node build.cjs` to regenerate the single playable file. The build inlines the vendored Three.js and combines the source files in initialization order. Use `node build.cjs --check` to check that the playable file is current. Use `SIM_FIXTURES_ONLY=1 node tests/build10.cjs` for focused regression tests during iteration.
 
 Run `node tests/build10.cjs` (or `node tests/collisions.cjs`). The harness loads the full application and real Three.js geometry with a stub DOM and renderer. It checks city startup, rider mechanics, queue recovery after the rider clears a lane, repeatable street state after retry, sidewalk placement, and NPC and fixture overlaps. From a fresh street reset, each complete signal cycle must have motor traffic passing through W 41st on both axes, completed pedestrian crossings at the junction, and continued motor movement across the city. `SIM_SECONDS` overrides the final city-test duration, which defaults to 256 simulated seconds (four signal cycles). Shorter runs validate only the complete cycles they contain.
 

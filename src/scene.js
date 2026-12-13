@@ -1,0 +1,12 @@
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id), T=THREE;
+let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){$('error').textContent='WebGL could not start. Enable hardware acceleration in your browser and reload.';$('start').disabled=true;return;}
+$('world').appendChild(renderer.domElement);renderer.setClearColor(0xb4bdc0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene();scene.fog=new T.Fog(0xb4bdc0,90,310);const camera=new T.PerspectiveCamera(61,innerWidth/innerHeight,.12,650);scene.add(new T.HemisphereLight(0xdceafa,0x626057,1.5));const sun=new T.DirectionalLight(0xffdfb9,3.2);sun.position.set(-120,190,80);scene.add(sun);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-65,right:65,top:65,bottom:-65,near:1,far:400});sun.shadow.bias=-.0005;sun.shadow.normalBias=.08;scene.add(sun.target);
+let seed=714;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}const mats=new Map(), batches=new Map(), obstacles=[];
+function mat(c){if(!mats.has(c))mats.set(c,new T.MeshLambertMaterial({color:c}));return mats.get(c);}
+const boxgeo=new T.BoxGeometry(1,1,1);function box(x,y,z,w,h,d,c,parent){if(parent){const o=new T.Mesh(boxgeo,mat(c));o.position.set(x,y,z);o.scale.set(w,h,d);parent.add(o);return o;}if(!batches.has(c))batches.set(c,[]);batches.get(c).push([x,y,z,w,h,d]);}
+function line(a,b,r,c,parent){const av=new T.Vector3(...a),bv=new T.Vector3(...b),dv=bv.clone().sub(av);const m=new T.Mesh(new T.CylinderGeometry(r,r,dv.length(),6),mat(c));m.position.copy(av.add(bv).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dv.normalize());parent.add(m);return m;}
+function textSign(text,bg,fg,w=256,h=64){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font='bold '+Math.round(h*.47)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2,w-14);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;return new T.MeshBasicMaterial({map:tx});}
+function sign(text,x,y,z,width,height,bg='#173f35',rotation=0){const m=new T.Mesh(new T.PlaneGeometry(width,height),textSign(text,bg,'#efe9dd'));m.position.set(x,y,z);m.rotation.y=rotation;scene.add(m);}

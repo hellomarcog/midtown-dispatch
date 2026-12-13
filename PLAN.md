@@ -2,7 +2,7 @@
 
 ## Vertical slice
 
-Midtown Dispatch is a proof of concept for the fixed-gear courier experience. Keep the game source and playable build together in `index.html`, which opens directly in a browser. Use simple geometric primitives and low-fidelity visuals to make streets, hazards, and rider motion readable. Spend iteration time on bike handling, physics, traffic interactions, and the style and feel of a delivery run.
+Midtown Dispatch is a proof of concept for the fixed-gear courier experience. Generate the standalone playable `index.html` from editable files in `src/`. Use simple geometric primitives and low-fidelity visuals to make streets, hazards, and rider motion readable. Spend iteration time on bike handling, physics, traffic interactions, and the style and feel of a delivery run.
 
 ## Playtest priorities
 
@@ -48,6 +48,16 @@ Build 13 preview verification passed `node tests/build10.cjs`. W 41st served bot
 - [ ] Check pull-in and pull-out parking, and brake lights that communicate slowing, stopping, and moving off.
 - [ ] Check that S / ↓ slows the bike, then lets the rider walk it backward. Check rear wheel and crank motion, the subtle rise onto the sidewalk, and the rider's reaction when brushing a person.
 - [ ] Run the build evaluation and record what it flags. Use a browser ride to check how the street, braking, curb, and contact cues read from the chase camera.
+
+## Build 14 two-block vertical slice
+
+- [x] Verify four-cycle traffic flow at all six intersections, portal arrivals and departures, and recovery after lane blockages.
+- [x] Observe taxi pull-ins, double-parked delivery stops, pedestrian-aware turns, and cyclists filtering past queues in simulation.
+- [x] Check marked crossings, gap-based jaywalking, and sidewalk movement with brief curb pauses.
+- [ ] Ride both courier approaches end to end. Firefox passed a staged service-lane ride and timed handoff at The Meridian. Check the W 42nd service-lane exit under traffic.
+- [ ] Review the four-second crosswalk yield by vehicle 18 at Sixth Avenue and W 41st (x = 0, z = 90). The queue cleared and traffic continued. Watch for visible vehicle arrivals or departures from the playable edge and check how clearly taxi pickup dwells read.
+- [ ] Add passenger boarding and evaluate a distinct low-speed approach for drivers who inch forward on green before turning.
+- [ ] Add explicit imports and narrow module interfaces when a system needs a deeper refactor. The first split preserves the shared game runtime and checks that its generated HTML is current.
 
 ## Reference footage
 
