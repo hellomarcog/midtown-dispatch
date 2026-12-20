@@ -662,7 +662,7 @@ function initAudio(){try{if(!audioCtx){audioCtx=new(window.AudioContext||window.
  [skidGain]=noise(1500,'bandpass');[windGain,windFilter]=noise(350,'lowpass');
  const osc=audioCtx.createOscillator();osc.type='triangle';osc.frequency.value=37;chainGain=audioCtx.createGain();chainGain.gain.value=0;osc.connect(chainGain);chainGain.connect(audioCtx.destination);osc.start();}audioCtx.resume();}catch(e){audioCtx=null;}}
 function tone(freq,duration=.12,volume=.05,type='sine'){if(!audioCtx||muted)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration);}
-function silence(){for(const g of[skidGain,windGain,chainGain])if(g)g.gain.setTargetAtTime(0,audioCtx.currentTime,.04);}
+function silence(){if(!audioCtx)return;for(const g of[skidGain,windGain,chainGain])if(g)g.gain.setTargetAtTime(0,audioCtx.currentTime,.04);}
 function soundUpdate(active){if(!audioCtx)return;const audible=running&&!muted;skidGain.gain.setTargetAtTime(audible&&active?.025+Math.abs(slip)*.025:0,audioCtx.currentTime,.06);windGain.gain.setTargetAtTime(audible?Math.pow(speed/14,2)*.15:0,audioCtx.currentTime,.15);windFilter.frequency.value=200+speed*35;chainGain.gain.setTargetAtTime(audible&&keys.KeyW&&!active?.003*(1+speed/14):0,audioCtx.currentTime,.06);}
 
 // src/street-render.js
