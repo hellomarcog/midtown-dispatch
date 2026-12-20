@@ -1227,6 +1227,7 @@ function updateStreet(dt){
  grid.add(b);p.a.rotation.x=p.walking?Math.sin(elapsed*6+p.phase)*.4:0;p.b.rotation.x=-p.a.rotation.x;
  }
 }
+// 46/17 vs the player's fixed-gear 48/17 (rider-rig gearRatio): both sit in the documented city single-speed range, so intent is unconfirmed - deliberate commuter tuning or accidental drift. Verify with the owner before folding this into gearRatio.
 function animateCityCyclists(dt){for(const c of traffic){if(!c.cyclist)continue;const r=c.g.userData.rig;r.phase+=c.velocity*dt/.35/(46/17);for(const w of r.wheels)w.rotation.x-=c.velocity*dt/.35;for(const leg of r.legs){const a=r.phase+(leg.side>0?Math.PI:0),foot=[leg.side*.14,.34+Math.cos(a)*.16,-Math.sin(a)*.16],hip=[leg.side*.11,1.04,.17],knee=jointBetween(hip,foot,.45,.45,[0,0,-1]);bone(leg.upper,hip,knee);bone(leg.lower,knee,foot);leg.shoe.position.set(...foot);}}}
 
 // src/bicycle.js
