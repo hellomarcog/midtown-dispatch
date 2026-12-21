@@ -1,5 +1,9 @@
 scene.traverse(o=>{if(o.isMesh&&!o.material?.transparent){o.castShadow=true;o.receiveShadow=true;}});
 // Batch moving meshes by geometry and material to keep dense crowds affordable.
+// brakeLampVehicles is positionally aligned with the brake-lamp bucket: the walk below pushes one entry per
+// lamp mesh, so instance index i is the lamp mesh owned by brakeLampVehicles[i]. The two lists agree only
+// because they come from the same traversal order. A lamp on a different material, a different lamp count per
+// car, or a reordered lamp creation desynchronises them silently and lights the wrong car.
 const dynamicBuckets=new Map(),brakeLampVehicles=[];
 for(const entity of [...traffic,...peds]){
  entity.g.updateMatrixWorld(true);
@@ -19,6 +23,8 @@ for(let i=0;i<brakeLampStates.length;i++)brakeLampMesh.setColorAt(i,brakeLampCol
 brakeLampMesh.instanceColor.setUsage(T.DynamicDrawUsage);
 function syncBrakeLamps(){
  let changed=false;
+ // i is a lamp instance index in that bucket, not a vehicle index. Every car contributes two lamp meshes, so
+ // the same vehicle appears twice here and its lamps share one brakeTime.
  for(let i=0;i<brakeLampStates.length;i++){
   const vehicle=brakeLampVehicles[i];
   const state=vehicle.brakeTime>0&&!vehicle.recycling&&vehicle.parkingState!=='PARKED'?1:0;
