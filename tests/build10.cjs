@@ -8,7 +8,8 @@ const elements=new Map();function element(id){if(!elements.has(id))elements.set(
 const document={getElementById:element,createElement:()=>({getContext:()=>canvasContext}),addEventListener:noop,activeElement:{blur:noop}},window={addEventListener:noop};
 THREE.WebGLRenderer=class{constructor(){this.domElement=element('canvas');this.shadowMap={};this.info={render:{calls:0}};this.ratio=1;}setClearColor(){}setSize(){}setPixelRatio(x){this.ratio=x;}getPixelRatio(){return this.ratio;}render(){}};
 let frame;const app=scripts[1].replace('window.__ride={','window.__test={traffic,peds,streetStats,cityFixtures,streetBody,streetOverlap,StreetGrid,initializeStreet,updateStreet,proposeStreet,signalAt,animateCityCyclists,avenues,streets,cityBounds,avenueHalf,streetHalf,streetDirection,sidewalkLane,featuredCorner,signalTiming,signalStopDistance,turningCab,parkingCars,wheels,GEAR_RATIO,getMounted:()=>mounted,getMountAge:()=>mountAge,setElapsed:value=>elapsed=value,reset,renderer};window.__ride={');
-new Function('THREE','window','document','requestAnimationFrame','localStorage','innerWidth','innerHeight','devicePixelRatio','performance',app)(THREE,window,document,f=>frame=f,{getItem:()=>null,setItem:noop},1440,900,1,performance);
+function boot(storage){new Function('THREE','window','document','requestAnimationFrame','localStorage','innerWidth','innerHeight','devicePixelRatio','performance',app)(THREE,window,document,f=>frame=f,storage,1440,900,1,performance);}
+boot({getItem:()=>null,setItem:noop});
 const ride=window.__ride,t=window.__test;assert(ride.state().running&&ride.state().practice,'opens directly in free city ride');assert.equal(ride.pose().mode,'STANDING BESIDE BIKE');assert.equal(t.traffic.filter(c=>c.cyclist).length,8);assert.equal(t.traffic.filter(c=>!c.cyclist).length,40);assert.equal(t.peds.length,80);assert.equal(t.avenues.length*t.streets.length,6);assert.equal(t.renderer.getPixelRatio(),1);
 assert.equal(Math.sign(t.turningCab.baseLane-t.featuredCorner.z),t.turningCab.baseDir,'W 41st cab starts in the lane for its direction');
 const streetSnapshot=()=>({vehicles:t.traffic.map(c=>[c.g.position.x,c.g.position.z,c.dir,c.lane]),pedestrians:t.peds.map(p=>[p.g.position.x,p.g.position.z,p.dir,p.cross,p.offset])});
@@ -416,3 +417,16 @@ for(let i=0;i<completeCycles;i++){
 }
 assert(movement>100,'traffic keeps moving');assert(t.peds.filter(p=>!p.cross).every(p=>{const av=[-160,0].sort((a,b)=>Math.abs(p.x-a)-Math.abs(p.x-b))[0];return Math.abs(p.x-av)>=15.5&&Math.abs(p.x-av)<=17.4;}),'ordinary walkers stay on sidewalks');
 console.log('City',JSON.stringify({seconds:ride.state().elapsed-before.elapsed,max,movement,crossings,vehicles:t.traffic.length,cyclists:t.traffic.filter(c=>c.cyclist).length,regularWalkers:t.peds.filter(p=>!p.cross).length,jaywalkers:t.peds.filter(p=>p.jay).length,turns:ride.state().turns}));
+// The stored personal best is untrusted input: its shape is checked before it is read, so a value left in
+// storage by an older build or typed by hand cannot stop the game from starting.
+const storageShapes=[['absent',null,'SET YOUR FIRST TIME'],['number','5','SET YOUR FIRST TIME'],['string','"abc"','SET YOUR FIRST TIME'],['unparseable','not-json','SET YOUR FIRST TIME'],['array','[]','SET YOUR FIRST TIME'],['valid','{"time":12.5,"grade":"GOLD"}','BEST 12.5s · GOLD']];
+const storageShown=[];
+for(const [shape,stored,expected] of storageShapes){
+ let thrown=null;
+ try{boot({getItem:()=>stored,setItem:noop});}catch(error){thrown=error.message;}
+ assert(!thrown,`a stored best of shape ${shape} does not prevent the game from starting`);
+ assert(window.__ride.state().running,`a stored best of shape ${shape} still opens in the free city ride`);
+ storageShown.push({shape,shown:element('best').textContent});
+ assert.equal(storageShown[storageShown.length-1].shown,expected,`a stored best of shape ${shape} shows the expected best line`);
+}
+console.log('Stored best',JSON.stringify(storageShown));
